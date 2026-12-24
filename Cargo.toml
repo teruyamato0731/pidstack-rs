@@ -1,0 +1,11 @@
+[package]
+name = "pidstack"
+version = "0.1.0"
+edition = "2024"
+description = "Composable, allocation-free PID control for Rust"
+license = "MIT"
+repository = "https://github.com/teruyamato0731/pidstack-rs"
+publish = false
+
+[dependencies]
+libm = "0.2"
