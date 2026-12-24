@@ -18,10 +18,14 @@ This Rust implementation follows the numerical contracts of [pidstack-cpp](https
 ## Quick start
 
 ```rust
-use pidstack::LowPassFilter;
+use pidstack::{Pid, PidConfig};
 
-let mut filter = LowPassFilter::new(0.1_f64).unwrap();
-let filtered = filter.update(1.0, 0.01);
+let mut pid = Pid::new(PidConfig {
+    kp: 2.0_f64,
+    ki: 0.5,
+    ..Default::default()
+}).unwrap();
+let command = pid.update(1.0, 0.2, 0.01);
 ```
 
 See the [documentation](docs/) and [examples](examples/).
@@ -32,7 +36,7 @@ See the [documentation](docs/) and [examples](examples/).
 cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
-cargo run --example components --locked
+cargo run --example pid --locked
 ```
 
 ## License

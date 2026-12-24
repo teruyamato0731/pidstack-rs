@@ -1,0 +1,52 @@
+# PID
+
+`Pid<T>` is a position-form, two-degree-of-freedom PID for `f32` or `f64`. It does not allocate. Construction and settings updates validate the configuration; the real-time update assumes finite samples, a finite positive time step in seconds, and representable arithmetic.
+
+```rust
+use pidstack::{AntiWindup, Pid, PidConfig, Range};
+
+let mut pid = Pid::with_anti_windup(
+    PidConfig {
+        kp: 2.0_f32,
+        ki: 0.5,
+        kd: 0.1,
+        gamma: 0.0,
+        tau_d: 0.05,
+        ..Default::default()
+    },
+    AntiWindup::PartialIntegration,
+).unwrap();
+
+pid.reset(0.0, 0.0);
+let bounds = Range::new(-1.0, 1.0).unwrap();
+let command = pid.update_bounded(1.0, 0.2, 0.01, bounds);
+```
+
+For unbounded PID use `Pid::new(config)` and `update(target, measurement, dt)`. The default anti-windup mode is `None`. Specify `PartialIntegration` when bounded output should limit the integral's growth. The mode is selected once at construction using an enum, not a separate controller type.
+
+## Numerical behavior
+
+For reference $r$, measurement $y$, and sampling period $h$:
+
+$$
+P_k=K_p(\beta r_k-y_k),\qquad
+d_k=\frac{\tau_d d_{k-1}+\gamma(r_k-r_{k-1})-(y_k-y_{k-1})}{\tau_d+h}
+$$
+
+$$
+\Delta I_k = K_i(r_k-y_k)h,\qquad
+u_k = P_k + I_k + K_d d_k
+$$
+
+The derivative uses a numerically scaled backward-Euler implementation shared with the differentiator. The integral contribution is stored in output units. At `tau_d = 0`, the derivative becomes the unfiltered backward difference. Setting `gamma = 0` gives derivative on measurement. Setting `beta = 0` similarly removes the reference from the proportional term.
+
+For partial integration, the increment is limited to the remaining output headroom in its direction; increments driving an already saturated command farther beyond the bound are zero. The final output is clamped in either mode. An increment driving the command back towards its admissible range is allowed. This follows the C++ reference contract and is not a physical safety guarantee.
+
+## State and retuning
+
+- `reset(target, measurement)` clears integral and derivative history and seeds both previous samples.
+- `configure(config)` validates before changing settings; invalid settings leave configuration and state unchanged. A zero integral gain clears the accumulated integral, and derivative history remains current even while the derivative gain is zero.
+- `config()` returns the current settings; `anti_windup()` returns the selected mode.
+- User-defined feedforward and profiler composition are planned separately in the Controller API. No scalar feedforward argument is exposed on `Pid::update`.
+
+See the [runnable PID example](../examples/pid.rs) and [C++ numerical contract](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/numerical-contract.md).
