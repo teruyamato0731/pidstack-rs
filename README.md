@@ -1,9 +1,13 @@
-<div align="center">
-  <h1>pidstack-rs</h1>
-  <p>Composable, allocation-free PID control for embedded Rust and robotics.</p>
+<h1 align="center">pidstack-rs</h1>
+
+<p align="center">
+  Composable, allocation-free PID control for embedded Rust and robotics.
+</p>
+
+<p align="center">
   <a href="https://github.com/teruyamato0731/pidstack-rs/actions/workflows/ci.yml"><img src="https://github.com/teruyamato0731/pidstack-rs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-67ac09.svg" alt="MIT"></a>
-</div>
+</p>
 
 This Rust implementation follows the numerical contracts of [pidstack-cpp](https://github.com/teruyamato0731/pidstack-cpp/tree/v0.1.0), with Rust-native APIs. It is under initial development and not yet published to crates.io.
 
