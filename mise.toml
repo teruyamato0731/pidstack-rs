@@ -1,0 +1,14 @@
+[tasks.fmt]
+run = "cargo fmt --all"
+
+[tasks."fmt:check"]
+run = "cargo fmt --all -- --check"
+
+[tasks.lint]
+run = "cargo clippy --locked --all-targets -- -D warnings"
+
+[tasks.test]
+run = "cargo test --locked --all-targets"
+
+[tasks.check]
+depends = ["fmt:check", "lint", "test"]
