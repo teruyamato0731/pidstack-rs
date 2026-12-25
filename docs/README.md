@@ -1,7 +1,12 @@
 # Documentation
 
-- [Design and implementation roadmap](design.md)
+- [Installation and development](installation.md)
+- [Usage](usage.md)
+- [API reference](api.md)
+- [Standalone components](components.md)
 - [PID](pid.md)
 - [Trapezoidal profiler](trapezoidal_profiler.md)
 - [Controller](controller.md)
-- [Examples](../examples/)
+- [Numerical contract](numerical-contract.md)
+- [Design](design.md)
+- [Runnable examples](../examples/)

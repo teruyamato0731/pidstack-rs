@@ -2,8 +2,10 @@
 name = "pidstack"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.95"
 description = "Composable, allocation-free PID control for Rust"
 license = "MIT"
+readme = "README.md"
 repository = "https://github.com/teruyamato0731/pidstack-rs"
 publish = false
 
