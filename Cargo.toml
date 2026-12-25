@@ -7,7 +7,9 @@ description = "Composable, allocation-free PID control for Rust"
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/teruyamato0731/pidstack-rs"
-publish = false
+publish = ["crates-io"]
+keywords = ["pid", "control", "robotics", "embedded", "no-std"]
+categories = ["embedded", "no-std"]
 
 [dependencies]
 libm = "0.2"

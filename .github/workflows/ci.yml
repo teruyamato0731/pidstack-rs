@@ -35,4 +35,4 @@ jobs:
       - run: cargo check --locked --lib --target thumbv7em-none-eabihf
       - run: cargo check --locked --lib --target wasm32-unknown-unknown
       - name: Verify crate package without publishing
-        run: cargo package --locked
+        run: cargo publish --locked --dry-run

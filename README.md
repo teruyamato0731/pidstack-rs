@@ -6,10 +6,13 @@
 
 <p align="center">
   <a href="https://github.com/teruyamato0731/pidstack-rs/actions/workflows/ci.yml"><img src="https://github.com/teruyamato0731/pidstack-rs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://crates.io/crates/pidstack"><img src="https://img.shields.io/crates/v/pidstack.svg" alt="crates.io"></a>
+  <a href="https://docs.rs/pidstack"><img src="https://docs.rs/pidstack/badge.svg" alt="docs.rs"></a>
+  <a href="https://github.com/teruyamato0731/pidstack-rs/releases"><img src="https://img.shields.io/github/v/release/teruyamato0731/pidstack-rs" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-67ac09.svg" alt="MIT"></a>
 </p>
 
-This Rust implementation follows the numerical contracts of [pidstack-cpp](https://github.com/teruyamato0731/pidstack-cpp/tree/v0.1.0), with Rust-native APIs. It is under initial development and not yet published to crates.io.
+This Rust implementation follows the numerical contracts of [pidstack-cpp](https://github.com/teruyamato0731/pidstack-cpp/tree/v0.1.0), with Rust-native APIs.
 
 - `no_std`, no allocation or unsafe code in the crate
 - `f32` and `f64`
@@ -17,6 +20,10 @@ This Rust implementation follows the numerical contracts of [pidstack-cpp](https
 - Two-degree-of-freedom PID, analytic trapezoidal motion profiles, and a composable Controller
 
 ## Quick start
+
+```sh
+cargo add pidstack@0.1.0
+```
 
 ```rust
 use pidstack::{Controller, ControllerConfig, PidConfig};
