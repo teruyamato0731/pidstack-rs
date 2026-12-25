@@ -8,11 +8,24 @@ toolchain is Rust 1.95.0; earlier versions are not supported at present.
 
 ## Add to a project
 
-Before the first crates.io release, use the Git repository as a dependency:
+Install the published crate with Cargo:
+
+```sh
+cargo add pidstack@0.1.0
+```
+
+Or add the dependency manually to `Cargo.toml`:
 
 ```toml
 [dependencies]
-pidstack = { git = "https://github.com/teruyamato0731/pidstack-rs" }
+pidstack = "0.1.0"
+```
+
+See [crates.io](https://crates.io/crates/pidstack) and the [generated API documentation](https://docs.rs/pidstack). Alternatively, select a Git release tag directly:
+
+```toml
+[dependencies]
+pidstack = { git = "https://github.com/teruyamato0731/pidstack-rs", tag = "v0.1.0" }
 ```
 
 For reproducibility, specify a commit with `rev = "..."` and commit your
@@ -39,18 +52,4 @@ browser application. A firmware application provides its own runtime,
 panic handler, hardware interface and control-loop timing. WebAssembly
 bindings are outside this crate.
 
-## Develop and verify
-
-```sh
-git clone https://github.com/teruyamato0731/pidstack-rs.git
-cd pidstack-rs
-cargo fmt --all -- --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked --all-targets
-cargo test --locked --doc
-cargo doc --locked --no-deps --open
-cargo run --locked --example controller
-```
-
-The repository pins the toolchain in [rust-toolchain.toml](../rust-toolchain.toml).
-See [examples](../examples/) for runnable programs.
+For local development and running examples, see the [development guide](development.md).

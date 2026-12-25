@@ -3,18 +3,25 @@ use crate::{ConfigError, Range, Real, filters::backward_euler};
 /// Anti-windup mode selected when the PID is constructed.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum AntiWindup {
+    /// Always integrate the error; clamp only the returned command.
     #[default]
     None,
+    /// Limit the integral increment in the direction of command saturation.
     PartialIntegration,
 }
 
 /// Two-degree-of-freedom parallel PID settings.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PidConfig<T: Real = f64> {
+    /// Proportional gain.
     pub kp: T,
+    /// Integral gain.
     pub ki: T,
+    /// Derivative gain.
     pub kd: T,
+    /// Setpoint weight in the proportional term.
     pub beta: T,
+    /// Setpoint weight in the derivative term (zero for derivative on measurement).
     pub gamma: T,
     /// Derivative filter time constant in seconds.
     pub tau_d: T,
@@ -34,6 +41,7 @@ impl<T: Real> Default for PidConfig<T> {
 }
 
 impl<T: Real> PidConfig<T> {
+    /// Check finite gains and weights and a nonnegative finite time constant.
     pub fn validate(self) -> Result<(), ConfigError> {
         if ![self.kp, self.ki, self.kd, self.beta, self.gamma]
             .into_iter()
@@ -63,10 +71,12 @@ pub struct Pid<T: Real = f64> {
 }
 
 impl<T: Real> Pid<T> {
+    /// Construct a validated PID with no anti-windup and zero initial history.
     pub fn new(config: PidConfig<T>) -> Result<Self, ConfigError> {
         Self::with_anti_windup(config, AntiWindup::None)
     }
 
+    /// Construct a validated PID with the selected anti-windup mode.
     pub fn with_anti_windup(
         config: PidConfig<T>,
         anti_windup: AntiWindup,
@@ -82,9 +92,11 @@ impl<T: Real> Pid<T> {
         })
     }
 
+    /// Return the active numeric configuration.
     pub fn config(&self) -> PidConfig<T> {
         self.config
     }
+    /// Return the anti-windup mode selected at construction.
     pub fn anti_windup(&self) -> AntiWindup {
         self.anti_windup
     }
@@ -107,10 +119,13 @@ impl<T: Real> Pid<T> {
         self.derivative = T::ZERO;
     }
 
+    /// Advance the feedback calculation without command bounds.
     pub fn update(&mut self, target: T, measurement: T, dt: T) -> T {
         self.update_bounded(target, measurement, dt, Range::unbounded())
     }
 
+    /// Advance the feedback calculation, saturating to the supplied bounds.
+    /// Partial integration, when enabled, uses these same bounds.
     pub fn update_bounded(&mut self, target: T, measurement: T, dt: T, bounds: Range<T>) -> T {
         self.update_kernel(target, measurement, dt, bounds, None)
     }

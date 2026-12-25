@@ -1,12 +1,16 @@
 use crate::{ConfigError, Range, Real};
 
+/// Independent finite, nonnegative rate magnitudes in units per second.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RateLimiterConfig<T: Real = f64> {
+    /// Maximum rate of increase.
     pub rise_rate: T,
+    /// Maximum magnitude of the rate of decrease.
     pub fall_rate: T,
 }
 
 impl<T: Real> RateLimiterConfig<T> {
+    /// Use the same rate magnitude in both directions.
     pub fn symmetric(rate: T) -> Self {
         Self {
             rise_rate: rate,
@@ -34,6 +38,7 @@ pub struct RateLimiter<T: Real = f64> {
 }
 
 impl<T: Real> RateLimiter<T> {
+    /// Construct a validated limiter with zero initial output.
     pub fn new(config: RateLimiterConfig<T>) -> Result<Self, ConfigError> {
         config.validate()?;
         Ok(Self {
@@ -41,17 +46,21 @@ impl<T: Real> RateLimiter<T> {
             value: T::ZERO,
         })
     }
+    /// Return the current rate limits.
     pub fn config(&self) -> RateLimiterConfig<T> {
         self.config
     }
+    /// Retune rates without changing the last adopted output.
     pub fn configure(&mut self, config: RateLimiterConfig<T>) -> Result<(), ConfigError> {
         config.validate()?;
         self.config = config;
         Ok(())
     }
+    /// Set the initial finite output.
     pub fn reset(&mut self, value: T) {
         self.value = value;
     }
+    /// Return the last adopted output.
     pub fn value(&self) -> T {
         self.value
     }
@@ -64,6 +73,7 @@ impl<T: Real> RateLimiter<T> {
         )
         .expect("rate interval must be valid")
     }
+    /// Clamp the finite target to the reachable interval and adopt the result.
     pub fn update(&mut self, target: T, dt: T) -> T {
         self.value = self.reachable(dt).clamp(target);
         self.value

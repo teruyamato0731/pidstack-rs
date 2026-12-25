@@ -1,5 +1,7 @@
 # Examples
 
+[Project README](../README.md) | [Documentation](../docs/README.md)
+
 Run any example with `cargo run --locked --example NAME` from the repository
 root. The programs use simulated or illustrative inputs, not live hardware.
 

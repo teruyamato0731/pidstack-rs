@@ -3,7 +3,9 @@ use crate::{ConfigError, Real};
 /// Symmetric velocity (units/s) and acceleration (units/s²) limits.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TrapezoidalProfilerConfig<T: Real = f64> {
+    /// Positive finite maximum speed in units per second.
     pub max_velocity: T,
+    /// Positive finite maximum acceleration magnitude in units per second squared.
     pub max_acceleration: T,
 }
 
@@ -17,6 +19,7 @@ impl<T: Real> Default for TrapezoidalProfilerConfig<T> {
 }
 
 impl<T: Real> TrapezoidalProfilerConfig<T> {
+    /// Check that both limits are finite and strictly positive.
     pub fn validate(self) -> Result<(), ConfigError> {
         if !self.max_velocity.is_finite()
             || !self.max_acceleration.is_finite()
@@ -33,8 +36,11 @@ impl<T: Real> TrapezoidalProfilerConfig<T> {
 /// Position, velocity and instantaneous right-continuous acceleration.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ProfileReference<T: Real = f64> {
+    /// Reference position.
     pub position: T,
+    /// Reference velocity.
     pub velocity: T,
+    /// Instantaneous right-continuous reference acceleration.
     pub acceleration: T,
 }
 
@@ -95,6 +101,7 @@ fn max<T: Real>(x: T, y: T) -> T {
 }
 
 impl<T: Real> TrapezoidalProfiler<T> {
+    /// Construct a validated profiler with zero initial reference.
     pub fn new(config: TrapezoidalProfilerConfig<T>) -> Result<Self, ConfigError> {
         config.validate()?;
         Ok(Self {
@@ -106,6 +113,7 @@ impl<T: Real> TrapezoidalProfiler<T> {
         })
     }
 
+    /// Return the active profile limits.
     pub fn config(&self) -> TrapezoidalProfilerConfig<T> {
         self.config
     }
@@ -133,6 +141,7 @@ impl<T: Real> TrapezoidalProfiler<T> {
         self.elapsed = -T::ONE;
     }
 
+    /// Return the most recent reference without advancing the profile.
     pub fn reference(&self) -> ProfileReference<T> {
         self.reference
     }

@@ -20,13 +20,21 @@ pub trait Real:
     + Div<Output = Self>
     + Neg<Output = Self>
 {
+    /// Zero.
     const ZERO: Self;
+    /// One.
     const ONE: Self;
+    /// Positive infinity.
     const INFINITY: Self;
+    /// Whether the scalar is neither infinite nor NaN.
     fn is_finite(self) -> bool;
+    /// Absolute value.
     fn abs(self) -> Self;
+    /// Square root.
     fn sqrt(self) -> Self;
+    /// Magnitude of self with the sign of the second operand.
     fn copysign(self, sign: Self) -> Self;
+    /// Fused multiply-add with a single rounding.
     fn mul_add(self, multiplier: Self, addend: Self) -> Self;
 }
 
