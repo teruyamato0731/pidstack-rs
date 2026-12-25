@@ -24,7 +24,7 @@ jobs:
       - run: cargo test --locked --doc
       - name: Check generated API documentation
         env:
-          RUSTDOCFLAGS: -D warnings
+          RUSTDOCFLAGS: -D warnings -D missing_docs
         run: cargo doc --locked --no-deps
       - name: Run examples
         run: |

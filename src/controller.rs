@@ -5,6 +5,7 @@ use crate::{
 
 /// A reference from which the PID can obtain its position target.
 pub trait Reference<T: Real>: Copy {
+    /// Extract the position used as the PID target.
     fn position(self) -> T;
 }
 
@@ -23,6 +24,7 @@ impl<T: Real> Reference<T> for ProfileReference<T> {
 /// Owned scalar-goal reference generator. The associated reference type
 /// determines the feedforward input type.
 pub trait ReferenceGenerator<T: Real> {
+    /// Reference produced by this generator and passed to feedforward.
     type Reference: Reference<T>;
 
     /// Advance exactly one control interval (seconds).
@@ -71,6 +73,7 @@ pub trait Feedforward<T: Real, R: Reference<T>> {
     /// False is reserved for the built-in zero-sized disabled component.
     const ENABLED: bool = true;
 
+    /// Calculate the feedforward command from the reference and elapsed seconds.
     fn update(&mut self, reference: R, dt: T) -> T;
 
     /// Optional state reset, with the newly seeded reference.
@@ -137,7 +140,9 @@ impl<T: Real> OutputSlew<T> for RateLimiter<T> {
 /// to their respective components.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ControllerConfig<T: Real = f64> {
+    /// Feedback gains, setpoint weights and derivative filter settings.
     pub pid: PidConfig<T>,
+    /// Amplitude bounds on the total PID plus feedforward command.
     pub output_bounds: Range<T>,
 }
 
@@ -162,11 +167,13 @@ pub struct ControllerBuilder<T: Real, P = DirectReference, F = NoFeedforward, S 
 }
 
 impl<T: Real, P, F, S> ControllerBuilder<T, P, F, S> {
+    /// Select the anti-windup mode, fixed at construction.
     pub fn anti_windup(mut self, mode: AntiWindup) -> Self {
         self.anti_windup = mode;
         self
     }
 
+    /// Store the reference generator by value, replacing any existing generator.
     pub fn profiler<Q>(self, profiler: Q) -> ControllerBuilder<T, Q, F, S> {
         ControllerBuilder {
             config: self.config,
@@ -177,6 +184,8 @@ impl<T: Real, P, F, S> ControllerBuilder<T, P, F, S> {
         }
     }
 
+    /// Store a feedforward closure or component by value.
+    /// Its reference input must match the selected generator at build time.
     pub fn feedforward<G>(self, feedforward: G) -> ControllerBuilder<T, P, G, S> {
         ControllerBuilder {
             config: self.config,
@@ -187,6 +196,7 @@ impl<T: Real, P, F, S> ControllerBuilder<T, P, F, S> {
         }
     }
 
+    /// Enable and validate the total-command slew limit.
     pub fn output_slew(
         self,
         config: RateLimiterConfig<T>,
@@ -200,6 +210,7 @@ impl<T: Real, P, F, S> ControllerBuilder<T, P, F, S> {
         })
     }
 
+    /// Validate the PID configuration and construct the typed Controller.
     pub fn build(self) -> Result<Controller<T, P, F, S>, ConfigError>
     where
         P: ReferenceGenerator<T>,
@@ -230,10 +241,12 @@ pub struct Controller<T: Real = f64, P = DirectReference, F = NoFeedforward, S =
 }
 
 impl<T: Real> Controller<T> {
+    /// Construct direct feedback without optional components or anti-windup.
     pub fn new(config: ControllerConfig<T>) -> Result<Self, ConfigError> {
         Self::builder(config).build()
     }
 
+    /// Start a builder for selecting optional control components.
     pub fn builder(config: ControllerConfig<T>) -> ControllerBuilder<T> {
         ControllerBuilder {
             config,
@@ -251,6 +264,7 @@ where
     F: Feedforward<T, P::Reference>,
     S: OutputSlew<T>,
 {
+    /// Return the common numeric configuration.
     pub fn config(&self) -> ControllerConfig<T> {
         ControllerConfig {
             pid: self.pid.config(),
@@ -265,6 +279,7 @@ where
         Ok(())
     }
 
+    /// Return the mode selected at construction.
     pub fn anti_windup(&self) -> AntiWindup {
         self.pid.anti_windup()
     }
@@ -274,10 +289,12 @@ where
         self.target = target;
     }
 
+    /// Return the held terminal goal (or direct reference).
     pub fn target(&self) -> T {
         self.target
     }
 
+    /// Borrow the owned reference generator.
     pub fn profiler(&self) -> &P {
         &self.profiler
     }
@@ -287,10 +304,12 @@ where
         &mut self.profiler
     }
 
+    /// Borrow the owned feedforward component.
     pub fn feedforward(&self) -> &F {
         &self.feedforward
     }
 
+    /// Mutably borrow the component to inspect or retune its state.
     pub fn feedforward_mut(&mut self) -> &mut F {
         &mut self.feedforward
     }
@@ -340,6 +359,7 @@ where
 }
 
 impl<T: Real, P, F> Controller<T, P, F, RateLimiter<T>> {
+    /// Return the active slew limits for a slew-enabled controller.
     pub fn output_slew_config(&self) -> RateLimiterConfig<T> {
         self.output_slew.config()
     }

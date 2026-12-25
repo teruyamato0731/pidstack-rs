@@ -52,18 +52,4 @@ browser application. A firmware application provides its own runtime,
 panic handler, hardware interface and control-loop timing. WebAssembly
 bindings are outside this crate.
 
-## Develop and verify
-
-```sh
-git clone https://github.com/teruyamato0731/pidstack-rs.git
-cd pidstack-rs
-cargo fmt --all -- --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked --all-targets
-cargo test --locked --doc
-cargo doc --locked --no-deps --open
-cargo run --locked --example controller
-```
-
-The repository pins the toolchain in [rust-toolchain.toml](../rust-toolchain.toml).
-See [examples](../examples/) for runnable programs.
+For local development and running examples, see the [development guide](development.md).

@@ -8,6 +8,7 @@ pub struct Range<T: Real = f64> {
 }
 
 impl<T: Real> Range<T> {
+    /// Construct an ordered closed interval; reject NaN and inappropriate infinity endpoints.
     pub fn new(lower: T, upper: T) -> Result<Self, ConfigError> {
         if lower <= upper && lower < T::INFINITY && upper > -T::INFINITY {
             Ok(Self { lower, upper })
@@ -16,6 +17,7 @@ impl<T: Real> Range<T> {
         }
     }
 
+    /// The interval from negative to positive infinity.
     pub fn unbounded() -> Self {
         Self {
             lower: -T::INFINITY,
@@ -23,9 +25,11 @@ impl<T: Real> Range<T> {
         }
     }
 
+    /// Return the inclusive lower endpoint.
     pub fn lower(self) -> T {
         self.lower
     }
+    /// Return the inclusive upper endpoint.
     pub fn upper(self) -> T {
         self.upper
     }

@@ -16,6 +16,7 @@ pub struct LowPassFilter<T: Real = f64> {
 }
 
 impl<T: Real> LowPassFilter<T> {
+    /// Construct with zero output; tau is finite and nonnegative in seconds.
     pub fn new(tau: T) -> Result<Self, ConfigError> {
         validate_tau(tau)?;
         Ok(Self {
@@ -23,17 +24,21 @@ impl<T: Real> LowPassFilter<T> {
             value: T::ZERO,
         })
     }
+    /// Return the filter time constant in seconds.
     pub fn tau(&self) -> T {
         self.tau
     }
+    /// Change the time constant while retaining the last output.
     pub fn configure(&mut self, tau: T) -> Result<(), ConfigError> {
         validate_tau(tau)?;
         self.tau = tau;
         Ok(())
     }
+    /// Seed the filter with a finite output value.
     pub fn reset(&mut self, value: T) {
         self.value = value;
     }
+    /// Return the last filtered output.
     pub fn value(&self) -> T {
         self.value
     }
@@ -80,6 +85,7 @@ pub struct Differentiator<T: Real = f64> {
 }
 
 impl<T: Real> Differentiator<T> {
+    /// Construct with zero history; tau is finite and nonnegative in seconds.
     pub fn new(tau: T) -> Result<Self, ConfigError> {
         validate_tau(tau)?;
         Ok(Self {
@@ -88,18 +94,22 @@ impl<T: Real> Differentiator<T> {
             derivative: T::ZERO,
         })
     }
+    /// Return the derivative filter time constant in seconds.
     pub fn tau(&self) -> T {
         self.tau
     }
+    /// Change the time constant while retaining input and derivative history.
     pub fn configure(&mut self, tau: T) -> Result<(), ConfigError> {
         validate_tau(tau)?;
         self.tau = tau;
         Ok(())
     }
+    /// Seed the previous finite input and finite derivative.
     pub fn reset(&mut self, previous: T, derivative: T) {
         self.previous = previous;
         self.derivative = derivative;
     }
+    /// Return the last estimated derivative.
     pub fn value(&self) -> T {
         self.derivative
     }
