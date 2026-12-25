@@ -16,7 +16,7 @@ Use configuration value types where settings have multiple fields, `Result` for 
 
 The public numerical scalar trait is sealed to `f32` and `f64`. No general-purpose numeric trait dependency is needed. Rust 1.95 `no_std` does not expose float `mul_add` or `sqrt`; `libm` is a pure-Rust math library providing portable FMA and square root without a standard library or allocation. The filtered-difference kernel uses FMA to match the C++ reference's `std::fma` (one rounding instead of separate multiply/add); the formula does not fundamentally require FMA. On targets without hardware FMA its software cost may be significant; measure code size and execution time before choosing a different arithmetic path. No unsafe code is introduced in pidstack itself. New dependencies need justification.
 
-The controller will own concrete optional components and use trait bounds and type inference, not require heap allocation or trait objects. A builder is useful for changing component types while keeping the same final controller operation. Feedforward should receive a typed reference from the owned profiler and be callable through a mutable trait or closure; exact extension API and reset signatures are to be reviewed in its implementation PR. Python/Wasm bindings will be separate from the embedded core.
+The [Controller](controller.md) owns concrete optional components, using trait bounds and type inference instead of heap allocation or trait objects. The builder changes component types while preserving the same control-loop API. Feedforward receives the typed reference directly, through a mutable closure or trait implementation. Stateful feedforward can implement a reset hook. Python/Wasm bindings will be separate from the embedded core.
 
 ## Numeric conditions
 

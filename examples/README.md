@@ -23,3 +23,12 @@ cargo run --locked --example trapezoidal_profile
 ```
 
 It prints position, velocity and acceleration samples as CSV.
+
+Run the [composed Controller](controller.rs) with:
+
+```sh
+cargo run --locked --example controller
+```
+
+It combines typed feedforward, analytic profiling, amplitude and slew limits,
+and partial integration in a single control loop and prints CSV samples.

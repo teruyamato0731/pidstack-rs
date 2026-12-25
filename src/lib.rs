@@ -27,3 +27,9 @@ pub use pid::{AntiWindup, Pid, PidConfig};
 
 mod trapezoidal_profiler;
 pub use trapezoidal_profiler::{ProfileReference, TrapezoidalProfiler, TrapezoidalProfilerConfig};
+
+mod controller;
+pub use controller::{
+    Controller, ControllerBuilder, ControllerConfig, DirectReference, Feedforward, NoFeedforward,
+    NoOutputSlew, OutputSlew, Reference, ReferenceGenerator,
+};

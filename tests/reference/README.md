@@ -30,3 +30,17 @@ Rows are scalar width, step index, position, velocity and acceleration. The
 Rust test uses explicit tolerances and exercises retargeting and retuning.
 Independent bisection-based checks also cover 24,000 sampled states across
 1,000 randomly generated profiles per scalar type.
+
+## Composed Controller
+
+```sh
+g++ -std=c++20 -O2 -I/path/to/pidstack-cpp/include \
+    tests/reference/controller.cpp -o /tmp/controller-reference
+/tmp/controller-reference > tests/reference/controller.csv
+```
+
+The generator uses C++ v0.1.0, the same commit as above. Rows contain scalar
+width, step index, command and the three profile reference components. The
+24 samples (96 scalar values) exercise coordinated profiling, typed
+feedforward, asymmetric slew, amplitude bounds, partial integration,
+retargeting, and retuning. The Rust comparison uses explicit tolerances.
