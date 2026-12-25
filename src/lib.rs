@@ -11,6 +11,7 @@ pub enum ConfigError {
     InvalidRange,
     InvalidTimeConstant,
     InvalidRate,
+    InvalidPid,
 }
 
 mod range;
@@ -19,3 +20,6 @@ mod filters;
 pub use filters::{Differentiator, LowPassFilter};
 mod rate_limiter;
 pub use rate_limiter::{RateLimiter, RateLimiterConfig};
+
+mod pid;
+pub use pid::{AntiWindup, Pid, PidConfig};
