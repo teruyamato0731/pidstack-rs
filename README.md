@@ -14,19 +14,24 @@ This Rust implementation follows the numerical contracts of [pidstack-cpp](https
 - `no_std`, no allocation or unsafe code in the crate
 - `f32` and `f64`
 - Validated configuration and independent, composable control components
-- Two-degree-of-freedom PID and analytic trapezoidal motion profiles
+- Two-degree-of-freedom PID, analytic trapezoidal motion profiles, and a composable Controller
 
 ## Quick start
 
 ```rust
-use pidstack::{Pid, PidConfig};
+use pidstack::{Controller, ControllerConfig, PidConfig};
 
-let mut pid = Pid::new(PidConfig {
-    kp: 2.0_f64,
-    ki: 0.5,
+let mut controller = Controller::new(ControllerConfig {
+    pid: PidConfig {
+        kp: 2.0_f64,
+        ki: 0.5,
+        ..Default::default()
+    },
     ..Default::default()
 }).unwrap();
-let command = pid.update(1.0, 0.2, 0.01);
+controller.reset(0.0, 0.0, 0.0);
+controller.set_target(1.0);
+let command = controller.update(0.2, 0.01);
 ```
 
 See the [documentation](docs/) and [examples](examples/).
