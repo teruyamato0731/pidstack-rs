@@ -14,6 +14,7 @@ This Rust implementation follows the numerical contracts of [pidstack-cpp](https
 - `no_std`, no allocation or unsafe code in the crate
 - `f32` and `f64`
 - Validated configuration and independent, composable control components
+- Two-degree-of-freedom PID and analytic trapezoidal motion profiles
 
 ## Quick start
 

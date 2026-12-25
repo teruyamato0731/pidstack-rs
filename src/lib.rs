@@ -12,6 +12,7 @@ pub enum ConfigError {
     InvalidTimeConstant,
     InvalidRate,
     InvalidPid,
+    InvalidProfile,
 }
 
 mod range;
@@ -23,3 +24,6 @@ pub use rate_limiter::{RateLimiter, RateLimiterConfig};
 
 mod pid;
 pub use pid::{AntiWindup, Pid, PidConfig};
+
+mod trapezoidal_profiler;
+pub use trapezoidal_profiler::{ProfileReference, TrapezoidalProfiler, TrapezoidalProfilerConfig};

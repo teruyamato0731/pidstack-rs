@@ -24,11 +24,14 @@ pub trait Real:
     const ONE: Self;
     const INFINITY: Self;
     fn is_finite(self) -> bool;
+    fn abs(self) -> Self;
+    fn sqrt(self) -> Self;
+    fn copysign(self, sign: Self) -> Self;
     fn mul_add(self, multiplier: Self, addend: Self) -> Self;
 }
 
 macro_rules! impl_real {
-    ($t:ty, $fma:path) => {
+    ($t:ty, $fma:path, $sqrt:path) => {
         impl Real for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -38,11 +41,23 @@ macro_rules! impl_real {
                 <$t>::is_finite(self)
             }
 
+            fn abs(self) -> Self {
+                <$t>::abs(self)
+            }
+
+            fn sqrt(self) -> Self {
+                $sqrt(self)
+            }
+
+            fn copysign(self, sign: Self) -> Self {
+                <$t>::copysign(self, sign)
+            }
+
             fn mul_add(self, multiplier: Self, addend: Self) -> Self {
                 $fma(self, multiplier, addend)
             }
         }
     };
 }
-impl_real!(f32, libm::fmaf);
-impl_real!(f64, libm::fma);
+impl_real!(f32, libm::fmaf, libm::sqrtf);
+impl_real!(f64, libm::fma, libm::sqrt);

@@ -2,4 +2,5 @@
 
 - [Design and implementation roadmap](design.md)
 - [PID](pid.md)
+- [Trapezoidal profiler](trapezoidal_profiler.md)
 - [Examples](../examples/)

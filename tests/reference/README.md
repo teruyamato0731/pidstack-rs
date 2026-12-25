@@ -13,3 +13,20 @@ g++ -std=c++20 -O2 -I pidstack-cpp/include tests/reference/pid.cpp -o /tmp/pid-r
 These are behavioral reference vectors, compared with tolerances, not a claim
 of bitwise-identical arithmetic on every platform. Normal Cargo tests do not
 require a C++ compiler.
+
+## Trapezoidal profiler
+
+Generate the 24 reference samples (72 scalar values) using the released C++
+implementation and the included generator:
+
+```sh
+g++ -std=c++20 -O2 -I/path/to/pidstack-cpp/include \
+    tests/reference/trapezoidal_profiler.cpp -o /tmp/profile-reference
+/tmp/profile-reference > tests/reference/trapezoidal_profiler.csv
+```
+
+The generator uses C++ v0.1.0 (4ccda47a96f038e15b9ce42cd67f5deb858a2f02).
+Rows are scalar width, step index, position, velocity and acceleration. The
+Rust test uses explicit tolerances and exercises retargeting and retuning.
+Independent bisection-based checks also cover 24,000 sampled states across
+1,000 randomly generated profiles per scalar type.
