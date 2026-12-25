@@ -34,15 +34,16 @@ controller.set_target(1.0);
 let command = controller.update(0.2, 0.01);
 ```
 
-See the [documentation](docs/) and [examples](examples/).
+See the [installation guide](docs/installation.md), [usage](docs/usage.md),
+[API reference](docs/api.md), and [runnable examples](examples/).
 
 ## Development
 
 ```sh
 cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -D warnings
-cargo test --locked
-cargo run --example pid --locked
+cargo test --locked --all-targets
+cargo test --locked --doc
 ```
 
 ## License

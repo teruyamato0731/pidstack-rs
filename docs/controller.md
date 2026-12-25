@@ -96,7 +96,7 @@ No separate `set_reference` call is needed. A feedforward expecting a scalar
 cannot accidentally be combined with a profiler returning a structured
 reference.
 
-Custom reference types can implement `Reference<T>` and custom reference
+Custom `Copy` reference types can implement `Reference<T>` and custom reference
 generators can implement `ReferenceGenerator<T>`. The Controller uses
 `position()` for PID and passes the original reference value to feedforward.
 Use `profiler()` / `profiler_mut()` and `feedforward()` /

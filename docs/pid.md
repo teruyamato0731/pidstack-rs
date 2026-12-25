@@ -47,6 +47,6 @@ For partial integration, the increment is limited to the remaining output headro
 - `reset(target, measurement)` clears integral and derivative history and seeds both previous samples.
 - `configure(config)` validates before changing settings; invalid settings leave configuration and state unchanged. A zero integral gain clears the accumulated integral, and derivative history remains current even while the derivative gain is zero.
 - `config()` returns the current settings; `anti_windup()` returns the selected mode.
-- User-defined feedforward and profiler composition are planned separately in the Controller API. No scalar feedforward argument is exposed on `Pid::update`.
+- User-defined feedforward and profiler composition are available in the [Controller](controller.md). No scalar feedforward argument is exposed on `Pid::update`.
 
 See the [runnable PID example](../examples/pid.rs) and [C++ numerical contract](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/numerical-contract.md).

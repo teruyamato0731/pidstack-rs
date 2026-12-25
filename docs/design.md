@@ -1,6 +1,6 @@
 # Design
 
-## Scope and sequence
+## Scope
 
 The released [C++ numerical contract](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/numerical-contract.md) is the behavioral reference, not a requirement to reproduce C++ syntax. Rust and C++ may differ in floating-point evaluation order; test using explicit absolute/relative tolerances except exact invariants such as saturation and terminal states.
 
@@ -8,7 +8,7 @@ The released [C++ numerical contract](https://github.com/teruyamato0731/pidstack
 2. Position-form two-degree-of-freedom PID, backward-Euler derivative and integral, partial integration and retuning semantics.
 3. Analytic trapezoidal profile, including reversal and multi-phase steps.
 4. A single Controller API composing optional profiling, feedforward and output slew, with `update(measurement, dt)` as the per-cycle entry point.
-5. Cross-language reference vectors, independent numerical tests and embedded target checks, documentation and package release.
+5. Cross-language reference vectors, independent numerical tests and embedded target checks. Package release is separate from development.
 
 ## Rust-native API
 
