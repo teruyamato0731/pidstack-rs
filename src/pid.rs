@@ -61,7 +61,10 @@ impl<T: Real> PidConfig<T> {
 /// Finite samples, positive finite sampling periods in seconds, and
 /// representable intermediate calculations are caller preconditions.
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(doc, doc = "\nSee the [user guide](crate::guide::pid) for examples and numerical behavior.")]
+#[cfg_attr(
+    doc,
+    doc = "\nSee the [user guide](crate::guide::pid) for examples and numerical behavior."
+)]
 pub struct Pid<T: Real = f64> {
     config: PidConfig<T>,
     anti_windup: AntiWindup,
