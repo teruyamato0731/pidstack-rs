@@ -231,6 +231,10 @@ impl<T: Real, P, F, S> ControllerBuilder<T, P, F, S> {
 /// Single allocation-free Controller that owns optional profiling,
 /// feedforward and output slew components. Time values are seconds.
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(
+    doc,
+    doc = "\nSee the [user guide](crate::guide::controller) for examples and numerical behavior."
+)]
 pub struct Controller<T: Real = f64, P = DirectReference, F = NoFeedforward, S = NoOutputSlew> {
     pid: Pid<T>,
     output_bounds: Range<T>,

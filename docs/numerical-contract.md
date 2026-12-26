@@ -1,6 +1,6 @@
 # Numerical contract
 
-[Documentation](README.md)
+[Documentation][guide-index]
 
 The numerical scalar is `f32` or `f64`. The [C++ v0.1.0
 contract](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/numerical-contract.md)
@@ -29,10 +29,10 @@ Do not rely on implicit initialization: reset from known initial values.
 
 ## State and calculation order
 
-The [PID guide](pid.md) specifies the position-form two-degree-of-freedom
+The [PID guide][guide-pid] specifies the position-form two-degree-of-freedom
 PID, backward-Euler difference and partial-integration rule. The
-[components guide](components.md) defines the filters, ranges and slew
-limiter. The [profiler guide](trapezoidal_profiler.md) describes the cached
+[components guide][guide-components] defines the filters, ranges and slew
+limiter. The [profiler guide][guide-trapezoidal-profiler] describes the cached
 analytic phase plan, terminal state, and replanning.
 
 For each Controller update:
@@ -57,3 +57,8 @@ hardware latency, binary size, real-time guarantees, actuator tracking or
 physical safety. The library is a command/reference generator, not a
 watchdog or safety layer. Use the actual loop period and provide any
 hardware safety mechanisms separately.
+
+[guide-index]: README.md
+[guide-pid]: pid.md
+[guide-components]: components.md
+[guide-trapezoidal-profiler]: trapezoidal_profiler.md

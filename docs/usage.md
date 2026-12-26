@@ -1,14 +1,14 @@
 # Usage
 
-[Documentation](README.md)
+[Documentation][guide-index]
 
 | Component | Choose it when |
 | --- | --- |
-| [Pid](pid.md) | You already have a reference at each update. |
-| [Controller](controller.md) | You need a held goal, optional output slew, profiling or feedforward. |
-| [Range and RateLimiter](components.md) | You need an independent amplitude or rate bound. |
-| [LowPassFilter and Differentiator](components.md) | You need to smooth or differentiate a measurement. |
-| [TrapezoidalProfiler](trapezoidal_profiler.md) | You need an independent position/velocity/acceleration reference. |
+| [Pid][guide-pid] | You already have a reference at each update. |
+| [Controller][guide-controller] | You need a held goal, optional output slew, profiling or feedforward. |
+| [Range and RateLimiter][guide-components] | You need an independent amplitude or rate bound. |
+| [LowPassFilter and Differentiator][guide-components] | You need to smooth or differentiate a measurement. |
+| [TrapezoidalProfiler][guide-trapezoidal-profiler] | You need an independent position/velocity/acceleration reference. |
 
 ## Start with feedback
 
@@ -45,7 +45,7 @@ let u = controller.update(0.2, 0.01);
 
 With an owned profiler the same loop remains, but the FF argument becomes
 the full typed reference instead of the scalar target. See the
-[Controller guide](controller.md#compose-optional-components).
+[Controller guide][guide-controller-compose-optional-components].
 
 ## Combine control loops
 
@@ -53,7 +53,17 @@ Use separate controllers when two loops have different measurements or
 update rates, such as a position–velocity cascade. The outer position
 loop provides a velocity target; the inner loop receives the measured
 velocity. Use each loop's actual period. See the
-[cascade example](../examples/cascade.rs).
+[cascade example][example-cascade].
 
-See the [numerical contract](numerical-contract.md) for input validity and
-state behavior, and [examples](../examples/) for complete applications.
+See the [numerical contract][guide-numerical-contract] for input validity and
+state behavior, and [examples][guide-examples] for complete applications.
+
+[guide-index]: README.md
+[guide-pid]: pid.md
+[guide-controller]: controller.md
+[guide-components]: components.md
+[guide-trapezoidal-profiler]: trapezoidal_profiler.md
+[guide-controller-compose-optional-components]: controller.md#compose-optional-components
+[example-cascade]: ../examples/cascade.rs
+[guide-numerical-contract]: numerical-contract.md
+[guide-examples]: ../examples/

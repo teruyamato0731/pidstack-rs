@@ -26,6 +26,7 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings -D missing_docs
         run: cargo doc --locked --no-deps
+      - run: python3 scripts/check-doc-links.py
       - name: Run examples
         run: |
           for source in examples/*.rs; do

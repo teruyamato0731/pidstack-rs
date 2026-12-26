@@ -49,7 +49,10 @@ floating-point rounding applies. See the
 [C++ v0.1.0 profiler](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/trapezoidal_profiler.md)
 for the shared behavioral contract.
 
-The profiler can be used alone or with a PID; the [Controller](controller.md) can own optional profiling and feedforward
+The profiler can be used alone or with a PID; the [Controller][guide-controller] can own optional profiling and feedforward
 and advances the profiler automatically.
-The [runnable example](../examples/trapezoidal_profile.rs) prints a profile
+The [runnable example][example-trapezoidal-profile] prints a profile
 as CSV.
+
+[guide-controller]: controller.md
+[example-trapezoidal-profile]: ../examples/trapezoidal_profile.rs

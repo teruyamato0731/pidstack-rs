@@ -83,6 +83,10 @@ impl<T: Real> Plan<T> {
 /// Terminal velocity is zero. Reversal may require overshooting the goal;
 /// velocity is never discontinuously clamped to avoid overshoot.
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(
+    doc,
+    doc = "\nSee the [user guide](crate::guide::trapezoidal_profiler) for examples and numerical behavior."
+)]
 pub struct TrapezoidalProfiler<T: Real = f64> {
     config: TrapezoidalProfilerConfig<T>,
     reference: ProfileReference<T>,

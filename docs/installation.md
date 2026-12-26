@@ -1,6 +1,6 @@
 # Installation
 
-[Documentation](README.md)
+[Documentation][guide-index]
 
 pidstack is a library, not an executable. It uses Rust 2024 and supports
 `f32` / `f64` without the standard library or a heap allocator. The tested
@@ -38,7 +38,7 @@ standard-library feature.
 
 ## Embedded and WebAssembly
 
-Add the target of your application, for example:
+Add the target of your application. From a pidstack-rs source checkout, for example:
 
 ```sh
 rustup target add thumbv6m-none-eabi thumbv7em-none-eabihf wasm32-unknown-unknown
@@ -52,4 +52,7 @@ browser application. A firmware application provides its own runtime,
 panic handler, hardware interface and control-loop timing. WebAssembly
 bindings are outside this crate.
 
-For local development and running examples, see the [development guide](development.md).
+For local development and running examples, see the [development guide][repository-development].
+
+[guide-index]: README.md
+[repository-development]: development.md

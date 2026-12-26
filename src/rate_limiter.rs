@@ -32,6 +32,10 @@ impl<T: Real> RateLimiterConfig<T> {
 
 /// Limits numeric rise and fall rates independently.
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(
+    doc,
+    doc = "\nSee the [user guide](crate::guide::components) for examples and numerical behavior."
+)]
 pub struct RateLimiter<T: Real = f64> {
     config: RateLimiterConfig<T>,
     value: T,
