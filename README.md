@@ -40,7 +40,7 @@ See [Installation](docs/installation.md) for supported target checks and integra
 ## Installation
 
 ```sh
-cargo add pidstack@0.1.0
+cargo add pidstack@0.1.1
 ```
 
 ## Quick Start

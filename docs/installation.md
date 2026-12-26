@@ -11,21 +11,21 @@ toolchain is Rust 1.95.0; earlier versions are not supported at present.
 Install the published crate with Cargo:
 
 ```sh
-cargo add pidstack@0.1.0
+cargo add pidstack@0.1.1
 ```
 
 Or add the dependency manually to `Cargo.toml`:
 
 ```toml
 [dependencies]
-pidstack = "0.1.0"
+pidstack = "0.1.1"
 ```
 
 See [crates.io](https://crates.io/crates/pidstack) and the [generated API documentation](https://docs.rs/pidstack). Alternatively, select a Git release tag directly:
 
 ```toml
 [dependencies]
-pidstack = { git = "https://github.com/teruyamato0731/pidstack-rs", tag = "v0.1.0" }
+pidstack = { git = "https://github.com/teruyamato0731/pidstack-rs", tag = "v0.1.1" }
 ```
 
 For reproducibility, specify a commit with `rev = "..."` and commit your
