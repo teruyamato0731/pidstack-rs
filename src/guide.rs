@@ -1,19 +1,19 @@
 //! User guides for choosing and composing PID control components.
 //!
 //! These pages are documentation only, not additional runtime API. The same
-//! Markdown files are read on GitHub and here. Start with [installation](self::installation),
-//! then choose [usage](self::usage) or the component guide you need.
+//! Markdown files are read on GitHub and here. Start with [Install the crate](self::installation),
+//! then choose [Choose components](self::usage) or the component guide you need.
 //!
 //! | Guide | Subject |
 //! | --- | --- |
-//! | [installation](self::installation) | Cargo, embedded, WebAssembly |
-//! | [usage](self::usage) | Choosing components and control-loop composition |
-//! | [pid](self::pid) | Two-degree-of-freedom PID, anti-windup, retuning |
-//! | [controller](self::controller) | Held goals, typed feedforward, profiling and slew |
-//! | [components](self::components) | Ranges, filters, differentiation and rate limiting |
-//! | [trapezoidal_profiler](self::trapezoidal_profiler) | Analytic motion references |
-//! | [numerical_contract](self::numerical_contract) | Input preconditions and calculation order |
-//! | [examples](self::examples) | Runnable applications |
+//! | [Install the crate](self::installation) | Cargo, embedded, WebAssembly |
+//! | [Choose components](self::usage) | Choosing components and control-loop composition |
+//! | [PID feedback](self::pid) | Two-degree-of-freedom PID, anti-windup, retuning |
+//! | [Controller composition](self::controller) | Held goals, typed feedforward, profiling and slew |
+//! | [Standalone components](self::components) | Ranges, filters, differentiation and rate limiting |
+//! | [Trapezoidal profiler](self::trapezoidal_profiler) | Analytic motion references |
+//! | [Numerical contract](self::numerical_contract) | Input preconditions and calculation order |
+//! | [Runnable examples](self::examples) | Runnable applications |
 //!
 //! The crate-level structs and traits are the complete API reference.
 
