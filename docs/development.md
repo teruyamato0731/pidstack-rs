@@ -10,7 +10,15 @@ cd pidstack-rs
 ```
 
 The repository pins Rust 1.95.0 in [rust-toolchain.toml](../rust-toolchain.toml).
-Install Rust through [rustup](https://rustup.rs/) if needed.
+If using [mise](https://mise.jdx.dev/), the project configuration enables
+Rust toolchain discovery from that file:
+
+```sh
+mise trust
+mise install
+```
+
+Alternatively, install Rust through [rustup](https://rustup.rs/).
 
 ## Tests and documentation
 
