@@ -26,17 +26,14 @@ For unbounded PID use `Pid::new(config)` and `update(target, measurement, dt)`. 
 
 ## Numerical behavior
 
-For reference $r$, measurement $y$, and sampling period $h$:
+For reference `r`, measurement `y`, and sampling period `h`:
 
-$$
-P_k=K_p(\beta r_k-y_k),\qquad
-d_k=\frac{\tau_d d_{k-1}+\gamma(r_k-r_{k-1})-(y_k-y_{k-1})}{\tau_d+h}
-$$
-
-$$
-\Delta I_k = K_i(r_k-y_k)h,\qquad
-u_k = P_k + I_k + K_d d_k
-$$
+```text
+Pₖ = Kₚ(βrₖ − yₖ)
+dₖ = (τ_d · dₖ₋₁ + γ(rₖ − rₖ₋₁) − (yₖ − yₖ₋₁)) / (τ_d + h)
+ΔIₖ = Kᵢ(rₖ − yₖ)h
+uₖ = Pₖ + Iₖ + K_d · dₖ
+```
 
 The derivative uses a numerically scaled backward-Euler implementation shared with the differentiator. The integral contribution is stored in output units. At `tau_d = 0`, the derivative becomes the unfiltered backward difference. Setting `gamma = 0` gives derivative on measurement. Setting `beta = 0` similarly removes the reference from the proportional term.
 
@@ -47,6 +44,9 @@ For partial integration, the increment is limited to the remaining output headro
 - `reset(target, measurement)` clears integral and derivative history and seeds both previous samples.
 - `configure(config)` validates before changing settings; invalid settings leave configuration and state unchanged. A zero integral gain clears the accumulated integral, and derivative history remains current even while the derivative gain is zero.
 - `config()` returns the current settings; `anti_windup()` returns the selected mode.
-- User-defined feedforward and profiler composition are available in the [Controller](controller.md). No scalar feedforward argument is exposed on `Pid::update`.
+- User-defined feedforward and profiler composition are available in the [Controller][guide-controller]. No scalar feedforward argument is exposed on `Pid::update`.
 
-See the [runnable PID example](../examples/pid.rs) and [C++ numerical contract](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/numerical-contract.md).
+See the [runnable PID example][example-pid] and [C++ numerical contract](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/numerical-contract.md).
+
+[guide-controller]: controller.md
+[example-pid]: ../examples/pid.rs

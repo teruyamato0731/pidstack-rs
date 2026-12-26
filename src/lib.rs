@@ -14,7 +14,16 @@
 //! | [`LowPassFilter`], [`Differentiator`] | Measurement filtering and differentiation. |
 //! | [`Range`], [`RateLimiter`] | Amplitude and rate limiting. |
 //!
-//! # Numerical contract
+//! # User guides
+//!
+//! Browse the [complete guides](crate::guide) without leaving Rustdoc:
+//!
+//! - [Installation](crate::guide::installation) and [usage](crate::guide::usage).
+//! - [PID](crate::guide::pid), [Controller](crate::guide::controller), and
+//!   [standalone components](crate::guide::components).
+//! - [Trapezoidal profiler](crate::guide::trapezoidal_profiler).
+//! - [Numerical contract](crate::guide::numerical_contract) and
+//!   [runnable examples](crate::guide::examples).
 //!
 //! Time values are in seconds; updates assume finite samples, positive
 //! finite sampling periods and representable intermediate arithmetic.
@@ -33,49 +42,13 @@
 //! assert_eq!(controller.update(0.5, 0.01), 1.0);
 //! ```
 //!
-//! # Profiled control and feedforward
-//!
-//! The controller advances the owned profiler before the feedback calculation.
-//! The PID receives the reference position; feedforward receives the complete
-//! reference and the elapsed time. No separate profiler update is needed.
-//!
-//! ```
-//! use pidstack::{Controller, ControllerConfig, PidConfig, ProfileReference,
-//!     TrapezoidalProfiler, TrapezoidalProfilerConfig};
-//!
-//! let mut controller = Controller::builder(ControllerConfig {
-//!     pid: PidConfig { kp: 2.0_f64, ..Default::default() },
-//!     ..Default::default()
-//! })
-//! .profiler(TrapezoidalProfiler::new(TrapezoidalProfilerConfig {
-//!     max_velocity: 1.0, max_acceleration: 2.0,
-//! }).unwrap())
-//! .feedforward(|r: ProfileReference<f64>, _dt| 0.5 * r.velocity + 0.1 * r.acceleration)
-//! .build().unwrap();
-//!
-//! controller.reset(0.0, 0.0, 0.0);
-//! controller.set_target(1.0);
-//! let command = controller.update(0.0, 0.01);
-//! assert!(command.is_finite());
-//! ```
-//!
-//! Select optional rate limits, profiling and feedforward through
-//! [`Controller::builder`]. A profiled feedforward callable receives the
-//! profiler's complete reference type, not just a scalar position.
-//!
-//! ```compile_fail
-//! use pidstack::{Controller, ControllerConfig, TrapezoidalProfiler,
-//!     TrapezoidalProfilerConfig};
-//! let _controller = Controller::builder(ControllerConfig::<f64>::default())
-//!     .profiler(TrapezoidalProfiler::new(TrapezoidalProfilerConfig::default()).unwrap())
-//!     .feedforward(|target: f64, _dt| target)
-//!     .build(); // scalar FF does not accept ProfileReference<f64>
-//! ```
-//!
-//! See the [user guides and runnable examples](https://github.com/teruyamato0731/pidstack-rs/blob/v0.1.0/docs/README.md)
-//! for installation, numerical contracts and control-loop composition.
+//! For held goals, typed feedforward, motion profiling and total-command
+//! limits, see the [Controller guide](crate::guide::controller).
 #![no_std]
 #![forbid(unsafe_code)]
+
+#[cfg(any(doc, doctest))]
+pub mod guide;
 
 mod scalar;
 pub use scalar::Real;

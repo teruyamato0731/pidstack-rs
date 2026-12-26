@@ -1,6 +1,6 @@
 # Standalone components
 
-[Documentation](README.md)
+[Documentation][guide-index]
 
 Use standalone components when you supply your own control-loop structure.
 Each is independent of the Controller.
@@ -33,11 +33,11 @@ filter.reset(0.0);
 let smoothed = filter.update(1.0, 0.01);
 ```
 
-For time constant $\tau$ and step $h$, backward Euler gives
+For time constant `τ` and step `h`, backward Euler gives
 
-$$
-y_k=\frac{\tau}{\tau+h}y_{k-1}+\frac{h}{\tau+h}x_k.
-$$
+```text
+yₖ = (τ / (τ + h)) yₖ₋₁ + (h / (τ + h)) xₖ
+```
 
 The implementation computes the smaller coefficient directly; it avoids
 an overflowing sum of the time constant and step. A zero time constant
@@ -56,9 +56,9 @@ let slope = derivative.update(0.1, 0.01);
 
 The first-order filtered backward difference is
 
-$$
-d_k=\frac{\tau d_{k-1}+x_k-x_{k-1}}{\tau+h}.
-$$
+```text
+dₖ = (τ · dₖ₋₁ + xₖ − xₖ₋₁) / (τ + h)
+```
 
 Zero time constant selects the unfiltered backward difference. Both
 filter time constants must be finite and nonnegative. Retuning preserves
@@ -81,15 +81,19 @@ assert_eq!(limiter.update(-10.0, 0.5), 0.5);
 
 Rates are units/s, independently finite and nonnegative. Zero forbids
 change in that direction; `symmetric(rate)` gives equal limits. With
-previous output $u_{k-1}$, the reachable interval is
+previous output `uₖ₋₁`, the reachable interval is
 
-$$
-[u_{k-1}-r_{fall}h,\;u_{k-1}+r_{rise}h].
-$$
+```text
+[uₖ₋₁ − fall_rate · h, uₖ₋₁ + rise_rate · h]
+```
 
 `reachable(dt)` does not change the state. `update(target, dt)` clamps
 the target and records the returned value. `reset(value)` seeds the
 history; valid reconfiguration changes limits, not the adopted value.
 
-See [the numerical contract](numerical-contract.md) and
-[the runnable components example](../examples/components.rs).
+See [the numerical contract][guide-numerical-contract] and
+[the runnable components example][example-components].
+
+[guide-index]: README.md
+[guide-numerical-contract]: numerical-contract.md
+[example-components]: ../examples/components.rs

@@ -10,6 +10,7 @@ fn validate_tau<T: Real>(tau: T) -> Result<(), ConfigError> {
 
 /// Backward-Euler first-order low-pass filter.
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(doc, doc = "\nSee the [user guide](crate::guide::components) for examples and numerical behavior.")]
 pub struct LowPassFilter<T: Real = f64> {
     tau: T,
     value: T,
@@ -78,6 +79,7 @@ pub(crate) fn backward_euler<T: Real>(delta: T, previous: T, tau: T, dt: T) -> T
 
 /// Backward-Euler filtered differentiator.
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(doc, doc = "\nSee the [user guide](crate::guide::components) for examples and numerical behavior.")]
 pub struct Differentiator<T: Real = f64> {
     tau: T,
     previous: T,

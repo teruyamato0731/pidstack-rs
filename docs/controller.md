@@ -65,7 +65,7 @@ validated when constructed.
 The body of the loop does not change. The Controller advances its profiler
 once, passes the full reference to feedforward, and uses its position as
 PID target. Do not advance the owned profiler manually. See
-[the runnable example](../examples/controller.rs).
+[the runnable example][example-controller].
 
 ## Feedforward and reference types
 
@@ -95,6 +95,18 @@ implement the trait for a component requiring custom reset behavior.
 No separate `set_reference` call is needed. A feedforward expecting a scalar
 cannot accidentally be combined with a profiler returning a structured
 reference.
+
+The following example is deliberately rejected by the compiler. The negative
+rustdoc test checks that an incompatible reference cannot be combined with FF.
+
+```rust,compile_fail
+use pidstack::{Controller, ControllerConfig, TrapezoidalProfiler,
+    TrapezoidalProfilerConfig};
+let _controller = Controller::builder(ControllerConfig::<f64>::default())
+    .profiler(TrapezoidalProfiler::new(TrapezoidalProfilerConfig::default()).unwrap())
+    .feedforward(|target: f64, _dt| target)
+    .build(); // scalar FF does not accept ProfileReference<f64>
+```
 
 Custom `Copy` reference types can implement `Reference<T>` and custom reference
 generators can implement `ReferenceGenerator<T>`. The Controller uses
@@ -128,3 +140,5 @@ and actual motion safety are outside its scope.
 Provide finite samples and target, positive finite `dt`, admissible reset
 velocity and representable intermediate arithmetic. Feedforward must also
 produce a finite, representable command.
+
+[example-controller]: ../examples/controller.rs

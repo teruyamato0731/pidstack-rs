@@ -2,6 +2,7 @@ use crate::{ConfigError, Real};
 
 /// Valid closed interval, including appropriately signed infinite bounds.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(doc, doc = "\nSee the [user guide](crate::guide::components) for examples and numerical behavior.")]
 pub struct Range<T: Real = f64> {
     lower: T,
     upper: T,

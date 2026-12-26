@@ -22,6 +22,13 @@ cargo test --locked --doc
 RUSTDOCFLAGS="-D warnings -D missing_docs" cargo doc --locked --no-deps --open
 ```
 
+The user guides are shared Markdown files in `docs/` (and
+`examples/README.md`), included by `src/guide.rs` for Rustdoc. Keep the
+Markdown reference definitions valid on GitHub; the preceding Rustdoc
+definitions resolve those links to the appropriate generated pages.
+Use plain-text equations readable in both renderers. Runnable Rust snippets
+are tested by `cargo test --doc`; no separate copies or math scripts are needed.
+
 Run the [examples](../examples/README.md) individually to inspect control
 responses; `cargo test --all-targets` compiles the example programs but does
 not execute their main functions.

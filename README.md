@@ -65,7 +65,7 @@ let command = controller.update(0.2, 0.01);
 
 - [Installation](docs/installation.md) — Cargo, Git and embedded / Wasm targets.
 - [Usage](docs/usage.md) — choose and compose control components.
-- [API reference on docs.rs](https://docs.rs/pidstack) — signatures, types, method contracts and examples.
+- [API reference on docs.rs](https://docs.rs/pidstack) — user guides, signatures, types, method contracts and examples.
 - [Numerical contract](docs/numerical-contract.md) — arithmetic, limits and state behavior.
 - [Examples](examples/README.md) — complete runnable programs.
 - [All documentation](docs/README.md) — component and development guides.
