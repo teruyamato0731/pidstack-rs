@@ -44,6 +44,13 @@ For each Controller update:
    against the total PID+FF command for partial integration.
 4. Return the clipped total command and adopt it as the next slew origin.
 
+The optional term-returning update uses this same kernel and state transition.
+Its unclamped output is the calculated total immediately before final clipping:
+`(proportional + derivative) + integral`, followed by feedforward addition
+only when enabled. The integral is the actual post-anti-windup value, and
+the reported effective bounds are those used for anti-windup and clipping.
+The reported total preserves the implementation's floating-point order.
+
 A target change alone does not reset history. Valid retuning preserves
 history, except that a zero integral gain clears the integral, and profiler
 retuning invalidates the cached plan. Reset seeds histories explicitly.

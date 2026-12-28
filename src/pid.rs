@@ -56,6 +56,29 @@ impl<T: Real> PidConfig<T> {
     }
 }
 
+/// Actual contributions and command from one PID or Controller update.
+///
+/// The integral is the adopted contribution *after* anti-windup. The
+/// unclamped output is the same total used for the final bound clamp, not
+/// a hypothetical command before anti-windup or a recomputed sum.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ControlTerms<T: Real = f64> {
+    /// Weighted proportional contribution in output units.
+    pub proportional: T,
+    /// Integral contribution in output units, after anti-windup.
+    pub integral: T,
+    /// Filtered and weighted derivative contribution in output units.
+    pub derivative: T,
+    /// Raw feedforward contribution, or `None` if feedforward is disabled.
+    pub feedforward: Option<T>,
+    /// Total command after anti-windup and before the final clamp.
+    pub unclamped_output: T,
+    /// Actual returned command after the final clamp.
+    pub output: T,
+    /// Bounds used for anti-windup and the final clamp, including slew if enabled.
+    pub effective_bounds: Range<T>,
+}
+
 /// Position-form PID with backward-Euler integration and differentiation.
 ///
 /// Finite samples, positive finite sampling periods in seconds, and
@@ -124,18 +147,42 @@ impl<T: Real> Pid<T> {
     }
 
     /// Advance the feedback calculation without command bounds.
+    #[inline]
     pub fn update(&mut self, target: T, measurement: T, dt: T) -> T {
-        self.update_bounded(target, measurement, dt, Range::unbounded())
+        self.update_with_terms(target, measurement, dt).output
+    }
+
+    /// Advance exactly as [`Self::update`], returning the actual contributions.
+    /// Feedforward is always `None` for standalone PID.
+    #[inline]
+    pub fn update_with_terms(&mut self, target: T, measurement: T, dt: T) -> ControlTerms<T> {
+        self.update_bounded_with_terms(target, measurement, dt, Range::unbounded())
     }
 
     /// Advance the feedback calculation, saturating to the supplied bounds.
     /// Partial integration, when enabled, uses these same bounds.
+    #[inline]
     pub fn update_bounded(&mut self, target: T, measurement: T, dt: T, bounds: Range<T>) -> T {
+        self.update_bounded_with_terms(target, measurement, dt, bounds)
+            .output
+    }
+
+    /// Advance exactly as [`Self::update_bounded`], returning the actual
+    /// contributions, unclamped total, effective bounds, and adopted command.
+    #[inline]
+    pub fn update_bounded_with_terms(
+        &mut self,
+        target: T,
+        measurement: T,
+        dt: T,
+        bounds: Range<T>,
+    ) -> ControlTerms<T> {
         self.update_kernel(target, measurement, dt, bounds, None)
     }
 
     // Internal entry point to be shared by Controller, with total-command
     // saturation and anti-windup rather than shifted, possibly rounded bounds.
+    #[inline]
     pub(crate) fn update_kernel(
         &mut self,
         target: T,
@@ -143,7 +190,7 @@ impl<T: Real> Pid<T> {
         dt: T,
         bounds: Range<T>,
         ff: Option<T>,
-    ) -> T {
+    ) -> ControlTerms<T> {
         let total = |feedback| match ff {
             Some(value) => feedback + value,
             None => feedback,
@@ -174,11 +221,12 @@ impl<T: Real> Pid<T> {
         );
         self.target = target;
         self.measurement = measurement;
-        let pd = p + if kd == T::ZERO {
+        let d = if kd == T::ZERO {
             T::ZERO
         } else {
             kd * self.derivative
         };
+        let pd = p + d;
 
         if ki != T::ZERO {
             let mut increment = ki * (target - measurement) * dt;
@@ -206,7 +254,16 @@ impl<T: Real> Pid<T> {
             }
             self.integral = self.integral + increment;
         }
-        bounds.clamp(total(pd + self.integral))
+        let unclamped_output = total(pd + self.integral);
+        ControlTerms {
+            proportional: p,
+            integral: self.integral,
+            derivative: d,
+            feedforward: ff,
+            unclamped_output,
+            output: bounds.clamp(unclamped_output),
+            effective_bounds: bounds,
+        }
     }
 }
 
@@ -225,9 +282,18 @@ mod tests {
         )
         .unwrap();
         let bound = Range::new(-1.0, 1.0).unwrap();
-        assert_eq!(p.update_kernel(1.0, 0.0, 1.0, bound, Some(0.75)), 1.0);
-        assert_eq!(p.update_kernel(0.0, 0.0, 1.0, bound, Some(0.0)), 0.25);
-        assert_eq!(p.update_kernel(-1.0, 0.0, 1.0, bound, Some(0.0)), -0.75);
+        assert_eq!(
+            p.update_kernel(1.0, 0.0, 1.0, bound, Some(0.75)).output,
+            1.0
+        );
+        assert_eq!(
+            p.update_kernel(0.0, 0.0, 1.0, bound, Some(0.0)).output,
+            0.25
+        );
+        assert_eq!(
+            p.update_kernel(-1.0, 0.0, 1.0, bound, Some(0.0)).output,
+            -0.75
+        );
     }
 
     // Generated with pidstack-cpp v0.1.0 (4ccda47a96f038e15b9ce42cd67f5deb858a2f02).
@@ -284,6 +350,7 @@ mod tests {
                         bounds,
                         (mode == 2).then(|| scalar(ff[i])),
                     )
+                    .output
                     .into();
                 assert!(
                     (actual - expected).abs() <= tolerance * expected.abs().max(1.0),

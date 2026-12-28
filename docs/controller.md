@@ -28,6 +28,38 @@ The caller sets a goal as needed; each control cycle calls only
 `update(measurement, dt)`. The time step is in seconds and the returned value
 is the total adopted command.
 
+## Inspect a control update
+
+For tuning or plotting, use `update_with_terms(measurement, dt)` instead of
+`update`. The returned `ControlTerms<T>` contains the actual proportional,
+integral, derivative, optional raw feedforward, unclamped total, effective
+bounds and adopted output:
+
+```rust
+use pidstack::{Controller, ControllerConfig, PidConfig, Range};
+
+let mut controller = Controller::builder(ControllerConfig {
+    pid: PidConfig { kp: 1.0_f64, ..Default::default() },
+    output_bounds: Range::new(-1.0, 1.0).unwrap(),
+})
+.feedforward(|_reference: f64, _dt| 0.5)
+.build().unwrap();
+controller.reset(0.0, 0.0, 0.0);
+controller.set_target(1.0);
+let step = controller.update_with_terms(0.0, 0.1);
+assert_eq!(step.proportional, 1.0);
+assert_eq!(step.feedforward, Some(0.5));
+assert_eq!(step.unclamped_output, 1.5);
+assert_eq!(step.output, 1.0);
+```
+
+The effective bounds include the amplitude-priority slew constraint. The
+unclamped total is calculated **after** the actual anti-windup update but
+before final clipping. No additional controller state is stored; the
+ordinary update still returns only the command. Both methods advance the
+profiler, feedforward, PID and slew state exactly once, so call only one per
+control interval.
+
 ## Compose optional components
 
 ```rust
