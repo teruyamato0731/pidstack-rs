@@ -79,6 +79,37 @@ pub struct ControlTerms<T: Real = f64> {
     pub effective_bounds: Range<T>,
 }
 
+// Compile-time selection of the result. The scalar specialization can return
+// directly without materializing ControlTerms even if the kernel is not inlined.
+pub(crate) trait UpdateResult<T: Real> {
+    fn from_terms(terms: ControlTerms<T>) -> Self;
+    fn output(&self) -> T;
+}
+
+impl<T: Real> UpdateResult<T> for T {
+    #[inline]
+    fn from_terms(terms: ControlTerms<T>) -> Self {
+        terms.output
+    }
+
+    #[inline]
+    fn output(&self) -> T {
+        *self
+    }
+}
+
+impl<T: Real> UpdateResult<T> for ControlTerms<T> {
+    #[inline]
+    fn from_terms(terms: ControlTerms<T>) -> Self {
+        terms
+    }
+
+    #[inline]
+    fn output(&self) -> T {
+        self.output
+    }
+}
+
 /// Position-form PID with backward-Euler integration and differentiation.
 ///
 /// Finite samples, positive finite sampling periods in seconds, and
@@ -149,7 +180,7 @@ impl<T: Real> Pid<T> {
     /// Advance the feedback calculation without command bounds.
     #[inline]
     pub fn update(&mut self, target: T, measurement: T, dt: T) -> T {
-        self.update_with_terms(target, measurement, dt).output
+        self.update_bounded(target, measurement, dt, Range::unbounded())
     }
 
     /// Advance exactly as [`Self::update`], returning the actual contributions.
@@ -163,8 +194,7 @@ impl<T: Real> Pid<T> {
     /// Partial integration, when enabled, uses these same bounds.
     #[inline]
     pub fn update_bounded(&mut self, target: T, measurement: T, dt: T, bounds: Range<T>) -> T {
-        self.update_bounded_with_terms(target, measurement, dt, bounds)
-            .output
+        self.update_kernel(target, measurement, dt, bounds, None)
     }
 
     /// Advance exactly as [`Self::update_bounded`], returning the actual
@@ -183,14 +213,14 @@ impl<T: Real> Pid<T> {
     // Internal entry point to be shared by Controller, with total-command
     // saturation and anti-windup rather than shifted, possibly rounded bounds.
     #[inline]
-    pub(crate) fn update_kernel(
+    pub(crate) fn update_kernel<R: UpdateResult<T>>(
         &mut self,
         target: T,
         measurement: T,
         dt: T,
         bounds: Range<T>,
         ff: Option<T>,
-    ) -> ControlTerms<T> {
+    ) -> R {
         let total = |feedback| match ff {
             Some(value) => feedback + value,
             None => feedback,
@@ -255,7 +285,7 @@ impl<T: Real> Pid<T> {
             self.integral = self.integral + increment;
         }
         let unclamped_output = total(pd + self.integral);
-        ControlTerms {
+        R::from_terms(ControlTerms {
             proportional: p,
             integral: self.integral,
             derivative: d,
@@ -263,7 +293,7 @@ impl<T: Real> Pid<T> {
             unclamped_output,
             output: bounds.clamp(unclamped_output),
             effective_bounds: bounds,
-        }
+        })
     }
 }
 
@@ -283,15 +313,15 @@ mod tests {
         .unwrap();
         let bound = Range::new(-1.0, 1.0).unwrap();
         assert_eq!(
-            p.update_kernel(1.0, 0.0, 1.0, bound, Some(0.75)).output,
+            p.update_kernel::<f64>(1.0, 0.0, 1.0, bound, Some(0.75)),
             1.0
         );
         assert_eq!(
-            p.update_kernel(0.0, 0.0, 1.0, bound, Some(0.0)).output,
+            p.update_kernel::<f64>(0.0, 0.0, 1.0, bound, Some(0.0)),
             0.25
         );
         assert_eq!(
-            p.update_kernel(-1.0, 0.0, 1.0, bound, Some(0.0)).output,
+            p.update_kernel::<f64>(-1.0, 0.0, 1.0, bound, Some(0.0)),
             -0.75
         );
     }
@@ -343,14 +373,13 @@ mod tests {
                     Range::new(scalar(-0.65), scalar(0.7)).unwrap()
                 };
                 let actual: f64 = pid
-                    .update_kernel(
+                    .update_kernel::<T>(
                         scalar(target[i]),
                         scalar(measurement[i]),
                         scalar(dt[i]),
                         bounds,
                         (mode == 2).then(|| scalar(ff[i])),
                     )
-                    .output
                     .into();
                 assert!(
                     (actual - expected).abs() <= tolerance * expected.abs().max(1.0),
