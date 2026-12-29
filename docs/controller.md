@@ -10,14 +10,15 @@ components are zero-sized. There is no allocation or dynamic dispatch.
 ```rust
 use pidstack::{Controller, ControllerConfig, PidConfig};
 
-let mut controller = Controller::new(ControllerConfig {
+let config = ControllerConfig {
     pid: PidConfig {
         kp: 2.0_f64,
         ki: 0.5,
         ..Default::default()
     },
     ..Default::default()
-}).unwrap();
+};
+let mut controller = Controller::new(config).unwrap();
 
 controller.reset(0.0, 0.0, 0.0); // target, measurement, previous output
 controller.set_target(1.0);
@@ -38,12 +39,18 @@ bounds and adopted output:
 ```rust
 use pidstack::{Controller, ControllerConfig, PidConfig, Range};
 
-let mut controller = Controller::builder(ControllerConfig {
-    pid: PidConfig { kp: 1.0_f64, ..Default::default() },
+let config = ControllerConfig {
+    pid: PidConfig {
+        kp: 1.0_f64,
+        ..Default::default()
+    },
     output_bounds: Range::new(-1.0, 1.0).unwrap(),
-})
-.feedforward(|_reference: f64, _dt| 0.5)
-.build().unwrap();
+};
+
+let mut controller = Controller::builder(config)
+    .feedforward(|_reference: f64, _dt| 0.5)
+    .build()
+    .unwrap();
 controller.reset(0.0, 0.0, 0.0);
 controller.set_target(1.0);
 let step = controller.update_with_terms(0.0, 0.1);
@@ -64,24 +71,32 @@ control interval.
 
 ```rust
 use pidstack::{
-    AntiWindup, Controller, ControllerConfig, PidConfig, ProfileReference,
-    Range, RateLimiterConfig, TrapezoidalProfiler, TrapezoidalProfilerConfig,
+    AntiWindup, Controller, ControllerConfig, PidConfig, ProfileReference, Range,
+    RateLimiterConfig, TrapezoidalProfiler, TrapezoidalProfilerConfig,
 };
 
-let mut controller = Controller::builder(ControllerConfig {
-    pid: PidConfig { kp: 2.0_f64, ..Default::default() },
+let config = ControllerConfig {
+    pid: PidConfig {
+        kp: 2.0_f64,
+        ..Default::default()
+    },
     output_bounds: Range::new(-3.0, 3.0).unwrap(),
-})
-.anti_windup(AntiWindup::PartialIntegration)
-.profiler(TrapezoidalProfiler::new(TrapezoidalProfilerConfig {
-    max_velocity: 1.0,
-    max_acceleration: 2.0,
-}).unwrap())
-.feedforward(|r: ProfileReference<f64>, _dt| {
-    0.5 * r.velocity + 0.1 * r.acceleration
-})
-.output_slew(RateLimiterConfig::symmetric(10.0)).unwrap()
-.build().unwrap();
+};
+
+let mut controller = Controller::builder(config)
+    .anti_windup(AntiWindup::PartialIntegration)
+    .profiler(
+        TrapezoidalProfiler::new(TrapezoidalProfilerConfig {
+            max_velocity: 1.0,
+            max_acceleration: 2.0,
+        })
+        .unwrap(),
+    )
+    .feedforward(|r: ProfileReference<f64>, _dt| 0.5 * r.velocity + 0.1 * r.acceleration)
+    .output_slew(RateLimiterConfig::symmetric(10.0))
+    .unwrap()
+    .build()
+    .unwrap();
 
 controller.reset(0.0, 0.0, 0.0);
 controller.set_target(3.0);
@@ -132,8 +147,7 @@ The following example is deliberately rejected by the compiler. The negative
 rustdoc test checks that an incompatible reference cannot be combined with FF.
 
 ```rust,compile_fail
-use pidstack::{Controller, ControllerConfig, TrapezoidalProfiler,
-    TrapezoidalProfilerConfig};
+use pidstack::{Controller, ControllerConfig, TrapezoidalProfiler, TrapezoidalProfilerConfig};
 let _controller = Controller::builder(ControllerConfig::<f64>::default())
     .profiler(TrapezoidalProfiler::new(TrapezoidalProfilerConfig::default()).unwrap())
     .feedforward(|target: f64, _dt| target)
