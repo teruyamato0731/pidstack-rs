@@ -26,6 +26,8 @@ fn update(&mut self, target: T, dt: T) -> T;
 // Pid<T>
 fn update(&mut self, target: T, measurement: T, dt: T) -> T;
 fn update_bounded(&mut self, target: T, measurement: T, dt: T, bounds: Range<T>) -> T;
+fn update_with_terms(&mut self, target: T, measurement: T, dt: T) -> ControlTerms<T>;
+fn update_bounded_with_terms(&mut self, target: T, measurement: T, dt: T, bounds: Range<T>) -> ControlTerms<T>;
 
 // TrapezoidalProfiler<T>
 fn update(&mut self, goal: T, dt: T) -> ProfileReference<T>;
@@ -34,7 +36,12 @@ fn reference(&self) -> ProfileReference<T>;
 // Controller<T, P, F, S>
 fn set_target(&mut self, target: T);
 fn update(&mut self, measurement: T, dt: T) -> T;
+fn update_with_terms(&mut self, measurement: T, dt: T) -> ControlTerms<T>;
 ```
+
+For tuning, `ControlTerms<T>` contains actual P/I/D/FF contributions,
+the unclamped total, adopted output and effective bounds. Both update
+methods advance state once; use only one per control interval.
 
 ## Construction and configuration
 
