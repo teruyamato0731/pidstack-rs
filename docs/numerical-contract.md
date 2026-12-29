@@ -2,11 +2,12 @@
 
 [Documentation][guide-index]
 
-The numerical scalar is `f32` or `f64`. The [C++ v0.1.0
-contract](https://github.com/teruyamato0731/pidstack-cpp/blob/v0.1.0/docs/numerical-contract.md)
-is the behavioral reference; different arithmetic evaluation orders can
-yield small rounding differences. Cross-language tests use tolerances,
-except for exact invariants such as adopted bounds and terminal profiles.
+The numerical scalar is `f32` or `f64`. Behavior is specified by this
+contract and the component guides. Cross-language reference vectors were
+originally generated from [pidstack-cpp v0.1.0](https://github.com/teruyamato0731/pidstack-cpp/tree/v0.1.0).
+Different arithmetic evaluation orders can yield small rounding differences;
+tests use tolerances except for exact invariants such as adopted bounds
+and terminal profiles.
 
 ## Preconditions and errors
 
@@ -50,6 +51,8 @@ Its unclamped output is the calculated total immediately before final clipping:
 only when enabled. The integral is the actual post-anti-windup value, and
 the reported effective bounds are those used for anti-windup and clipping.
 The reported total preserves the implementation's floating-point order.
+The ordinary scalar update and the term-returning update select their result
+type at compile time; no additional state or dynamic dispatch is introduced.
 
 A target change alone does not reset history. Valid retuning preserves
 history, except that a zero integral gain clears the integral, and profiler

@@ -20,7 +20,7 @@
   <a href="https://github.com/teruyamato0731/pidstack-rs/releases">Releases</a>
 </p>
 
-This Rust implementation follows the numerical contracts of [pidstack-cpp](https://github.com/teruyamato0731/pidstack-cpp/tree/v0.1.0), with Rust-native APIs.
+Part of the pidstack family, with Rust-native APIs and a documented [numerical contract](docs/numerical-contract.md).
 
 ## Features
 
@@ -28,6 +28,7 @@ This Rust implementation follows the numerical contracts of [pidstack-cpp](https
 - Two-degree-of-freedom PID with partial-integration anti-windup.
 - Analytic trapezoidal profiles, independent filters and rate limits.
 - One composable Controller with optional typed feedforward, profiling and output slew.
+- Optional P/I/D/FF contributions and effective output bounds for tuning and plotting.
 - Validated configuration and explicit state initialization; `f32` and `f64`.
 
 ## Requirements
@@ -40,7 +41,7 @@ See [Installation](docs/installation.md) for supported target checks and integra
 ## Installation
 
 ```sh
-cargo add pidstack@0.1.1
+cargo add pidstack@0.2.0
 ```
 
 ## Quick Start
@@ -48,14 +49,15 @@ cargo add pidstack@0.1.1
 ```rust
 use pidstack::{Controller, ControllerConfig, PidConfig};
 
-let mut controller = Controller::new(ControllerConfig {
+let config = ControllerConfig {
     pid: PidConfig {
         kp: 2.0_f64,
         ki: 0.5,
         ..Default::default()
     },
     ..Default::default()
-}).unwrap();
+};
+let mut controller = Controller::new(config).unwrap();
 controller.reset(0.0, 0.0, 0.0);
 controller.set_target(1.0);
 let command = controller.update(0.2, 0.01);
