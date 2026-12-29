@@ -76,7 +76,7 @@ mod rate_limiter;
 pub use rate_limiter::{RateLimiter, RateLimiterConfig};
 
 mod pid;
-pub use pid::{AntiWindup, Pid, PidConfig};
+pub use pid::{AntiWindup, ControlTerms, Pid, PidConfig};
 
 mod trapezoidal_profiler;
 pub use trapezoidal_profiler::{ProfileReference, TrapezoidalProfiler, TrapezoidalProfilerConfig};

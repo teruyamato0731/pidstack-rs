@@ -1,5 +1,6 @@
+use crate::pid::UpdateResult;
 use crate::{
-    AntiWindup, ConfigError, Pid, PidConfig, ProfileReference, Range, RateLimiter,
+    AntiWindup, ConfigError, ControlTerms, Pid, PidConfig, ProfileReference, Range, RateLimiter,
     RateLimiterConfig, Real, TrapezoidalProfiler,
 };
 
@@ -346,7 +347,21 @@ where
     /// PID+FF command under the effective amplitude/slew bounds. Finite
     /// measurements, positive finite dt, and representable arithmetic are
     /// caller preconditions.
+    #[inline]
     pub fn update(&mut self, measurement: T, dt: T) -> T {
+        self.update_projected(measurement, dt)
+    }
+
+    /// Advance exactly as [`Self::update`], returning the actual P/I/D/FF
+    /// contributions, total command before the final clamp, effective bounds
+    /// and adopted output. The profiler and feedforward each advance only once.
+    #[inline]
+    pub fn update_with_terms(&mut self, measurement: T, dt: T) -> ControlTerms<T> {
+        self.update_projected(measurement, dt)
+    }
+
+    #[inline]
+    fn update_projected<R: UpdateResult<T>>(&mut self, measurement: T, dt: T) -> R {
         let reference = self.profiler.update(self.target, dt);
         let ff = if F::ENABLED {
             Some(self.feedforward.update(reference, dt))
@@ -354,11 +369,11 @@ where
             None
         };
         let bounds = self.output_slew.effective_bounds(self.output_bounds, dt);
-        let output = self
+        let result: R = self
             .pid
             .update_kernel(reference.position(), measurement, dt, bounds, ff);
-        self.output_slew.adopt(output);
-        output
+        self.output_slew.adopt(result.output());
+        result
     }
 }
 

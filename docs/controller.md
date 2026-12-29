@@ -10,14 +10,15 @@ components are zero-sized. There is no allocation or dynamic dispatch.
 ```rust
 use pidstack::{Controller, ControllerConfig, PidConfig};
 
-let mut controller = Controller::new(ControllerConfig {
+let config = ControllerConfig {
     pid: PidConfig {
         kp: 2.0_f64,
         ki: 0.5,
         ..Default::default()
     },
     ..Default::default()
-}).unwrap();
+};
+let mut controller = Controller::new(config).unwrap();
 
 controller.reset(0.0, 0.0, 0.0); // target, measurement, previous output
 controller.set_target(1.0);
@@ -28,28 +29,74 @@ The caller sets a goal as needed; each control cycle calls only
 `update(measurement, dt)`. The time step is in seconds and the returned value
 is the total adopted command.
 
+## Inspect a control update
+
+For tuning or plotting, use `update_with_terms(measurement, dt)` instead of
+`update`. The returned `ControlTerms<T>` contains the actual proportional,
+integral, derivative, optional raw feedforward, unclamped total, effective
+bounds and adopted output:
+
+```rust
+use pidstack::{Controller, ControllerConfig, PidConfig, Range};
+
+let config = ControllerConfig {
+    pid: PidConfig {
+        kp: 1.0_f64,
+        ..Default::default()
+    },
+    output_bounds: Range::new(-1.0, 1.0).unwrap(),
+};
+
+let mut controller = Controller::builder(config)
+    .feedforward(|_reference: f64, _dt| 0.5)
+    .build()
+    .unwrap();
+controller.reset(0.0, 0.0, 0.0);
+controller.set_target(1.0);
+let step = controller.update_with_terms(0.0, 0.1);
+assert_eq!(step.proportional, 1.0);
+assert_eq!(step.feedforward, Some(0.5));
+assert_eq!(step.unclamped_output, 1.5);
+assert_eq!(step.output, 1.0);
+```
+
+The effective bounds include the amplitude-priority slew constraint. The
+unclamped total is calculated **after** the actual anti-windup update but
+before final clipping. No additional controller state is stored; the
+ordinary update still returns only the command. Both methods advance the
+profiler, feedforward, PID and slew state exactly once, so call only one per
+control interval.
+
 ## Compose optional components
 
 ```rust
 use pidstack::{
-    AntiWindup, Controller, ControllerConfig, PidConfig, ProfileReference,
-    Range, RateLimiterConfig, TrapezoidalProfiler, TrapezoidalProfilerConfig,
+    AntiWindup, Controller, ControllerConfig, PidConfig, ProfileReference, Range,
+    RateLimiterConfig, TrapezoidalProfiler, TrapezoidalProfilerConfig,
 };
 
-let mut controller = Controller::builder(ControllerConfig {
-    pid: PidConfig { kp: 2.0_f64, ..Default::default() },
+let config = ControllerConfig {
+    pid: PidConfig {
+        kp: 2.0_f64,
+        ..Default::default()
+    },
     output_bounds: Range::new(-3.0, 3.0).unwrap(),
-})
-.anti_windup(AntiWindup::PartialIntegration)
-.profiler(TrapezoidalProfiler::new(TrapezoidalProfilerConfig {
-    max_velocity: 1.0,
-    max_acceleration: 2.0,
-}).unwrap())
-.feedforward(|r: ProfileReference<f64>, _dt| {
-    0.5 * r.velocity + 0.1 * r.acceleration
-})
-.output_slew(RateLimiterConfig::symmetric(10.0)).unwrap()
-.build().unwrap();
+};
+
+let mut controller = Controller::builder(config)
+    .anti_windup(AntiWindup::PartialIntegration)
+    .profiler(
+        TrapezoidalProfiler::new(TrapezoidalProfilerConfig {
+            max_velocity: 1.0,
+            max_acceleration: 2.0,
+        })
+        .unwrap(),
+    )
+    .feedforward(|r: ProfileReference<f64>, _dt| 0.5 * r.velocity + 0.1 * r.acceleration)
+    .output_slew(RateLimiterConfig::symmetric(10.0))
+    .unwrap()
+    .build()
+    .unwrap();
 
 controller.reset(0.0, 0.0, 0.0);
 controller.set_target(3.0);
@@ -100,8 +147,7 @@ The following example is deliberately rejected by the compiler. The negative
 rustdoc test checks that an incompatible reference cannot be combined with FF.
 
 ```rust,compile_fail
-use pidstack::{Controller, ControllerConfig, TrapezoidalProfiler,
-    TrapezoidalProfilerConfig};
+use pidstack::{Controller, ControllerConfig, TrapezoidalProfiler, TrapezoidalProfilerConfig};
 let _controller = Controller::builder(ControllerConfig::<f64>::default())
     .profiler(TrapezoidalProfiler::new(TrapezoidalProfilerConfig::default()).unwrap())
     .feedforward(|target: f64, _dt| target)
